@@ -1,16 +1,30 @@
+function setTab(t) {
+  document.getElementById('tNotes').classList.toggle('active', t === 'notes');
+  document.getElementById('tBaixaria').classList.toggle('active', t === 'baixaria');
+  document.getElementById('tRhythm').classList.toggle('active', t === 'rhythm');
+
+  document.getElementById('secNotes').classList.toggle('hidden', t !== 'notes');
+  document.getElementById('secBaixaria').classList.toggle('hidden', t !== 'baixaria');
+  document.getElementById('secRhythm').classList.toggle('hidden', t !== 'rhythm');
+
+  if (t === 'rhythm' && typeof nextRhythm === 'function') nextRhythm();
+  if (t === 'baixaria') nextBaixaria();
+}
+
 let phrase = [], bIdx = 0;
 
 function nextBaixaria() {
-  const pool = N.filter(x => x.g === 'b'); // Apenas bordões (7ª Dó até 4ª corda)
+  const pool = N.filter(x => x.g === 'b');
   let start = Math.floor(Math.random() * (pool.length - 3));
-  const dir = Math.random() < 0.65 ? -1 : 1; // Prioriza frases descendentes até a 7ª corda
+  const dir = Math.random() < 0.65 ? -1 : 1;
   if (dir === -1) start += 3;
   phrase = [];
   for (let i = 0; i < 4; i++) phrase.push(pool[start + i * dir]);
   bIdx = 0;
   drawBaixaria();
   const bfb = document.getElementById('bfb');
-  bfb.textContent = 'Toque a 1ª nota destacada em laranja'; bfb.className = 'fb';
+  bfb.textContent = 'Toque a 1ª nota destacada em laranja';
+  bfb.className = 'fb';
 }
 
 function drawBaixaria() {
@@ -18,7 +32,9 @@ function drawBaixaria() {
   ctx.clearRect(0, 0, cv.width, cv.height);
   const y0 = 95, sp = 8;
   ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.8;
-  for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(20, y0 - i * 16); ctx.lineTo(300, y0 - i * 16); ctx.stroke(); }
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath(); ctx.moveTo(20, y0 - i * 16); ctx.lineTo(300, y0 - i * 16); ctx.stroke();
+  }
   ctx.fillStyle = '#0f172a'; ctx.font = '82px serif'; ctx.fillText('𝄞', 24, 102);
   phrase.forEach((n, i) => {
     const color = i < bIdx ? '#10b981' : (i === bIdx ? '#f59e0b' : '#0f172a');
