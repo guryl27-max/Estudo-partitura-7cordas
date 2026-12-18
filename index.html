@@ -3,22 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Treino 7 Cordas v4</title>
+<title>Treino 7 Cordas — Completo</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,sans-serif}
 body{margin:0;background:#0f172a;color:#f8fafc;display:flex;justify-content:center;padding:14px}
 .app{width:100%;max-width:520px;background:#1e293b;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
 header{display:flex;justify-content:space-between;align-items:center}
 h1{font-size:1.05rem;margin:0;color:#f59e0b}
-.badge{background:#0f172a;padding:4px 10px;border-radius:99px;font-size:.85rem;font-weight:700}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0f172a;padding:4px;border-radius:10px}
-.tab{background:transparent;color:#94a3b8;border:0;padding:9px;border-radius:8px;font-weight:700;cursor:pointer}
+.badge{background:#0f172a;padding:4px 10px;border-radius:99px;font-size:.82rem;font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#0f172a;padding:4px;border-radius:10px}
+.tab{background:transparent;color:#94a3b8;border:0;padding:8px 4px;border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer}
 .tab.active{background:#f59e0b;color:#0f172a}
 .controls{display:flex;gap:8px;align-items:center}
 select,button.btn{background:#0f172a;color:#f8fafc;border:1px solid #334155;padding:9px 10px;border-radius:8px;font-size:.88rem;cursor:pointer;flex:1}
 .box{background:#f8fafc;border-radius:12px;padding:6px;display:flex;justify-content:center;align-items:center}
 canvas{width:100%;max-width:340px;height:auto;display:block}
-.fb{min-height:42px;text-align:center;font-weight:600;font-size:.92rem;display:flex;align-items:center;justify-content:center;border-radius:8px;padding:8px;background:#0f172a}
+.fb{min-height:42px;text-align:center;font-weight:600;font-size:.9rem;display:flex;align-items:center;justify-content:center;border-radius:8px;padding:8px;background:#0f172a}
 .ok{color:#10b981;border:1px solid #10b981}
 .err{color:#ef4444;border:1px solid #ef4444}
 .warn{color:#f59e0b;border:1px solid #f59e0b}
@@ -35,13 +35,18 @@ canvas{width:100%;max-width:340px;height:auto;display:block}
 <body>
 <div class="app">
 <header>
-  <h1>🎸 7 Cordas (Dó) <small style="color:#94a3b8">v4</small></h1>
-  <div><span class="badge">⭐ <span id="sc">0</span></span> <span class="badge">🔥 <span id="st">0</span></span></div>
+  <h1>🎸 7 Cordas (Dó)</h1>
+  <div>
+    <span class="badge">⭐ <span id="sc">0</span></span>
+    <span class="badge">🔥 <span id="st">0</span></span>
+    <span class="badge" title="Recorde">🏆 <span id="rec">0</span></span>
+  </div>
 </header>
 
 <div class="tabs">
-  <button id="tNotes" class="tab active" onclick="setTab('notes')">🎼 Leitura de Notas</button>
-  <button id="tRhythm" class="tab" onclick="setTab('rhythm')">🥁 Treino Rítmico</button>
+  <button id="tNotes" class="tab active" onclick="setTab('notes')">🎼 Notas</button>
+  <button id="tBaixaria" class="tab" onclick="setTab('baixaria')">🎸 Baixarias</button>
+  <button id="tRhythm" class="tab" onclick="setTab('rhythm')">🥁 Ritmo</button>
 </div>
 
 <div id="secNotes" style="display:flex;flex-direction:column;gap:12px">
@@ -62,6 +67,24 @@ canvas{width:100%;max-width:340px;height:auto;display:block}
     <button class="nbtn" onclick="ans('G')">Sol<small>G</small></button>
     <button class="nbtn" onclick="ans('A')">Lá<small>A</small></button>
     <button class="nbtn" onclick="ans('B')">Si<small>B</small></button>
+  </div>
+</div>
+
+<div id="secBaixaria" class="hidden" style="flex-direction:column;gap:12px">
+  <div class="controls">
+    <button class="btn" onclick="playBaixaria()">🔊 Ouvir Frase</button>
+    <button class="btn" onclick="nextBaixaria()">🎲 Nova Frase</button>
+  </div>
+  <div class="box"><canvas id="cvBaix" width="320" height="190"></canvas></div>
+  <div id="bfb" class="fb">Leia a baixaria da esquerda para a direita (4 notas)</div>
+  <div class="grid">
+    <button class="nbtn" onclick="ansBaix('C')">Dó<small>C</small></button>
+    <button class="nbtn" onclick="ansBaix('D')">Ré<small>D</small></button>
+    <button class="nbtn" onclick="ansBaix('E')">Mi<small>E</small></button>
+    <button class="nbtn" onclick="ansBaix('F')">Fá<small>F</small></button>
+    <button class="nbtn" onclick="ansBaix('G')">Sol<small>G</small></button>
+    <button class="nbtn" onclick="ansBaix('A')">Lá<small>A</small></button>
+    <button class="nbtn" onclick="ansBaix('B')">Si<small>B</small></button>
   </div>
 </div>
 
@@ -86,10 +109,8 @@ canvas{width:100%;max-width:340px;height:auto;display:block}
   <button class="tap-btn" onpointerdown="registerTap()">🥁 BATER RITMO (ou Espaço)</button>
 </div>
 </div>
-<script src="notas.js?v=6"></script>
-<script src="ritmo.js?v=6"></script>
-</body>
-</html>
-
+<script src="notas.js?v=7"></script>
+<script src="baixaria.js?v=7"></script>
+<script src="ritmo.js?v=7"></script>
 </body>
 </html>
