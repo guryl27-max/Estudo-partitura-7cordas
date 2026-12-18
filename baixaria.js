@@ -9,24 +9,29 @@ function setTab(t) {
   if (t === 'baixaria') nextBaixaria();
 }
 
-// Índices dos bordões: 0=Dó2(7ª), 1=Ré2, 2=Mi2(6ª), 3=Fá2, 4=Sol2, 5=Lá2(5ª), 6=Si2, 7=Dó3, 8=Ré3(4ª)
-const PATTERNS = [
-  '4,3,2,1,0,2,4,7',
-  '7,6,5,4,3,2,1,0',
-  '0,4,0,5,0,4,2,0',
-  '7,4,2,0,1,2,1,0',
-  '0,2,4,7,5,4,2,0',
-  '4,5,6,7,6,5,4,0',
-  '2,3,4,5,4,3,2,0',
-  '8,7,6,5,4,2,1,0'
+const CROM_PATS = [
+  'A2,Gs2,G2,Fs2,F2,E2,D2,C2',   // Descida cromática clássica do Choro até o Dó da 7ª corda
+  'E2,F2,Fs2,G2,Gs2,A2,B2,C3',   // Subida cromática de Mi2 até Dó3
+  'D3,Cs3,C3,B2,Bb2,A2,G2,C2',   // Condução menor cromática resolvendo no Dó grave
+  'G2,Fs2,F2,E2,Eb2,D2,Cs2,C2',  // Aproximação cromática direta na 7ª corda
+  'C2,E2,G2,Gs2,A2,G2,F2,E2',    // Arpejo maior com passagem cromática (Sol# -> Lá)
+  'A2,B2,C3,Cs3,D3,C3,B2,A2'     // Frase de Lá menor com cromatismo no 4º grau
+];
+
+const NAT_PATS = [
+  'G2,F2,E2,D2,C2,E2,G2,C3',
+  'C3,B2,A2,G2,F2,E2,D2,C2',
+  'C2,G2,C2,A2,C2,G2,E2,C2',
+  'D3,C3,B2,A2,G2,E2,D2,C2'
 ];
 
 let phrase = [], bIdx = 0;
 
 function nextBaixaria() {
-  const pool = N.filter(x => x.g === 'b');
-  const raw = PATTERNS[Math.floor(Math.random() * PATTERNS.length)];
-  phrase = raw.split(',').map(i => pool[parseInt(i, 10)]);
+  const mode = document.getElementById('baixMode').value;
+  const list = mode === 'crom' ? CROM_PATS : NAT_PATS;
+  const raw = list[Math.floor(Math.random() * list.length)];
+  phrase = raw.split(',').map(id => N.find(x => x.id === id));
   bIdx = 0;
   drawBaixaria();
   const bfb = document.getElementById('bfb');
@@ -41,17 +46,16 @@ function drawBaixaria() {
 
   ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.8;
   for (let i = 0; i < 5; i++) {
-    ctx.beginPath(); ctx.moveTo(16, y0 - i * 16); ctx.lineTo(408, y0 - i * 16); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(14, y0 - i * 16); ctx.lineTo(410, y0 - i * 16); ctx.stroke();
   }
-  ctx.fillStyle = '#0f172a'; ctx.font = '80px serif'; ctx.fillText('𝄞', 18, 102);
+  ctx.fillStyle = '#0f172a'; ctx.font = '76px serif'; ctx.fillText('𝄞', 14, 102);
 
-  // Barra divisória (Compasso 1 | Compasso 2) e Barra final dupla
-  ctx.beginPath(); ctx.moveTo(234, y0 - 64); ctx.lineTo(234, y0); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(403, y0 - 64); ctx.lineTo(403, y0); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(238, y0 - 64); ctx.lineTo(238, y0); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(405, y0 - 64); ctx.lineTo(405, y0); ctx.stroke();
   ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(408, y0 - 64); ctx.lineTo(408, y0); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(410, y0 - 64); ctx.lineTo(410, y0); ctx.stroke();
 
-  const xs = '82,118,154,190,254,290,326,362'.split(',').map(Number);
+  const xs = '78,118,158,198,258,298,338,378'.split(',').map(Number);
   const stemTops = [];
 
   phrase.forEach((n, i) => {
@@ -62,21 +66,25 @@ function drawBaixaria() {
     if (n.s <= -1) {
       for (let s = -1; s >= n.s; s -= 2) {
         const ly = y0 - (s - 1) * sp;
-        ctx.beginPath(); ctx.moveTo(x - 13, ly); ctx.lineTo(x + 13, ly); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - 12, ly); ctx.lineTo(x + 12, ly); ctx.stroke();
       }
     }
 
     ctx.fillStyle = color; ctx.strokeStyle = color;
+    if (n.acc) {
+      ctx.font = 'bold 18px serif';
+      ctx.fillText(n.acc === '#' ? '♯' : '♭', x - 20, y + 6);
+    }
+
     ctx.save(); ctx.translate(x, y); ctx.rotate(-0.26);
-    ctx.beginPath(); ctx.ellipse(0, 0, 7.5, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.ellipse(0, 0, 7, 5.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 
     const topY = Math.min(y - 32, y0 - 52);
-    stemTops.push({x: x + 6.5, y, topY});
+    stemTops.push({x: x + 6, y, topY});
     ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(x + 6.5, y); ctx.lineTo(x + 6.5, topY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 6, y); ctx.lineTo(x + 6, topY); ctx.stroke();
   });
 
-  // Bandeirolas ligando grupos de 4 colcheias por compasso
   ctx.strokeStyle = '#0f172a';
   '0,4'.split(',').map(Number).forEach(start => {
     const beamY = Math.min(...stemTops.slice(start, start + 4).map(s => s.topY));
@@ -98,10 +106,10 @@ function ansBaix(k) {
   const target = phrase[bIdx], bfb = document.getElementById('bfb');
   if (k === target.k) {
     tone(target.f, 0.42);
-    if (typeof drawFretboard === 'function') drawFretboard(target.s);
+    if (typeof drawFretboard === 'function') drawFretboard(target.id);
     bIdx++; drawBaixaria();
     if (bIdx === 8) {
-      addScore(40 + st * 4);
+      addScore(50 + st * 5);
       bfb.textContent = '✔ Frase completa! (' + phrase.map(x => x.n).join(' → ') + ')';
       bfb.className = 'fb ok'; setTimeout(nextBaixaria, 1600);
     } else {
