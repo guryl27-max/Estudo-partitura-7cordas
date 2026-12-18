@@ -1,1 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Treino 7 Cordas — Leitura Musical</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --ok: #10b981;
+      --err: #ef4444;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 12px;
+    }
+
+    h1 { font-size: 1.15rem; margin: 0; color: var(--accent); }
+
+    .stats {
+      display: flex;
+      gap: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .badge {
+      background: #0f172a;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select, button.mode-btn {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid #334155;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .staff-box {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    svg { width: 100%; max-width: 340px; height: 220px; }
+
+    .feedback {
+      min-height: 44px;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      padding: 8px;
+      background: #0f172a;
+    }
+
+    .feedback.ok { color: var(--ok); border: 1px solid var(--ok); }
+    .feedback.err { color: var(--err); border: 1px solid var(--err); }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .note-btn {
+      background: #334155;
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      padding: 14px 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s;
+    }
+
+    .note-btn:hover { background: var(--accent); color: #0f172a; }
+    .note-btn:active { transform: scale(0.95); }
+    .note-btn small { display: block; font-size: 0.7rem; font-weight: 400; opacity: 0.8; }
+
+    .hint-toggle {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🎸 7 Cordas (Afinação Dó)</h1>
+      <div class="stats">
+        <span class="badge">⭐ <span id="score">0</span></span>
+        <span class="badge">🔥 <span id="streak">0</span></span>
+      </div>
+    </header>
+
+    <div class="controls">
+      <select id="rangeSelect" onchange="nextNote()">
+        <option value="bordoes">Foco nos Bordões (7ª Dó até 4ª Corda)</option>
+        <option value="todas">Braço Completo (Dó2 até Sol4)</option>
+      </select>
+      <button class="mode-btn" onclick="playCurrentSound()">🔊 Ouvir Nota</button>
+    </div>
+
+    <div class="staff-box">
+      <svg id="staffSvg" viewBox="0 0 300 220"></svg>
+    </div>
+
+    <div id="feedback" class="feedback">Identifique a nota no pentagrama</div>
+
+    <div class="notes-grid">
+      <button class="note-btn" onclick="checkAnswer('C')">Dó<small>C</small></button>
+      <button class="note-btn" onclick="checkAnswer('D')">Ré<small>D</small></button>
+      <button class="note-btn" onclick="checkAnswer('E')">Mi<small>E</small></button>
+      <button class="note-btn" onclick="checkAnswer('F')">Fá<small>F</small></button>
+      <button class="note-btn" onclick="checkAnswer('G')">Sol<small>G</small></button>
+      <button class="note-btn" onclick="checkAnswer('A')">Lá<small>A</small></button>
+      <button class="note-btn" onclick="checkAnswer('B')">Si<small>B</small></button>
+    </div>
+
+    <div class="hint-toggle">
+      <label><input type="checkbox" id="showPos" checked /> Mostrar corda e casa ao acertar</label>
+    </div>
+  </div>
+
+  <script>
+    // Notas na escrita do violão (Clave de Sol 8vb) com frequência real (Hz)
+    // step: 1 = linha 1 (Mi3 escrito / Mi2 real), -8 = abaixo da 4ª linha suplementar (Dó2 real - 7ª corda solta)
+    const NOTES = [
+      { key: 'C', name: 'Dó', step: -8, freq: 65.41,  pos: '7ª corda solta (Bordão Dó)', group: 'bordoes' },
+      { key: 'D', name: 'Ré', step: -7, freq: 73.42,  pos: '7ª corda — casa 2', group: 'bordoes' },
+      { key: 'E', name: 'Mi', step: -6, freq: 82.41,  pos: '6ª corda solta', group: 'bordoes' },
+      { key: 'F', name: 'Fá', step: -5, freq: 87.31,  pos: '6ª corda — casa 1', group: 'bordoes' },
+      { key: 'G', name: 'Sol',step: -4, freq: 98.00,  pos: '6ª corda — casa 3', group: 'bordoes' },
+      { key: 'A', name: 'Lá', step: -3, freq: 110.00, pos: '5ª corda solta', group: 'bordoes' },
+      { key: 'B', name: 'Si', step: -2, freq: 123.47, pos: '5ª corda — casa 2', group: 'bordoes' },
+      { key: 'C', name: 'Dó', step: -1, freq: 130.81, pos: '5ª corda — casa 3', group: 'bordoes' },
+      { key: 'D', name: 'Ré', step: 0,  freq: 146.83, pos: '4ª corda solta', group: 'bordoes' },
+      { key: 'E', name: 'Mi', step: 1,  freq: 164.81, pos: '4ª corda — casa 2', group: 'bordoes' },
+      { key: 'F', name: 'Fá', step: 2,  freq: 174.61, pos: '4ª corda — casa 3', group: 'todas' },
+      { key: 'G', name: 'Sol',step: 3,  freq: 196.00, pos: '3ª corda solta', group: 'todas' },
+      { key: 'A', name: 'Lá', step: 4,  freq: 220.00, pos: '3ª corda — casa 2', group: 'todas' },
+      { key: 'B', name: 'Si', step: 5,  freq: 246.94, pos: '2ª corda solta', group: 'todas' },
+      { key: 'C', name: 'Dó', step: 6,  freq: 261.63, pos: '2ª corda — casa 1', group: 'todas' },
+      { key: 'D', name: 'Ré', step: 7,  freq: 293.66, pos: '2ª corda — casa 3', group: 'todas' },
+      { key: 'E', name: 'Mi', step: 8,  freq: 329.63, pos: '1ª corda solta', group: 'todas' },
+      { key: 'F', name: 'Fá', step: 9,  freq: 349.23, pos: '1ª corda — casa 1', group: 'todas' },
+      { key: 'G', name: 'Sol',step: 10, freq: 392.00, pos: '1ª corda — casa 3', group: 'todas' }
+    ];
+
+    let currentNote = null;
+    let score = 0;
+    let streak = 0;
+    let audioCtx = null;
+
+    function playTone(freq) {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      // Timbre suave semelhante a corda dedilhada
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.45, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.15);
+    }
+
+    function playCurrentSound() {
+      if (currentNote) playTone(currentNote.freq);
+    }
+
+    function drawStaff(note) {
+      const svg = document.getElementById('staffSvg');
+      const yBottomLine = 110; // Linha 1 (Mi)
+      const stepPx = 8;
+      let html = '';
+
+      // 5 linhas principais do pentagrama
+      for (let i = 0; i < 5; i++) {
+        const y = yBottomLine - i * 16;
+        html += `<line x1="25" y1="${y}" x2="275" y2="${y}" stroke="#1e293b" stroke-width="1.5"/>`;
+      }
+
+      // Clave de Sol
+      html += `<text x="32" y="114" font-size="82" fill="#0f172a" font-family="serif">𝄞</text>`;
+
+      // Posição Y da nota
+      const noteX = 175;
+      const noteY = yBottomLine - (note.step - 1) * stepPx;
+
+      // Linhas suplementares inferiores (para bordões e 7ª corda)
+      if (note.step <= -1) {
+        for (let s = -1; s >= note.step; s -= 2) {
+          const ly = yBottomLine - (s - 1) * stepPx;
+          html += `<line x1="${noteX - 18}" y1="${ly}" x2="${noteX + 18}" y2="${ly}" stroke="#1e293b" stroke-width="1.5"/>`;
+        }
+      }
+
+      // Cabeça da nota
+      html += `<ellipse cx="${noteX}" cy="${noteY}" rx="9" ry="6.5" transform="rotate(-15 ${noteX} ${noteY})" fill="#0f172a"/>`;
+
+      // Haste da nota
+      if (note.step < 5) {
+        html += `<line x1="${noteX + 8}" y1="${noteY}" x2="${noteX + 8}" y2="${noteY - 38}" stroke="#0f172a" stroke-width="1.8"/>`;
+      } else {
+        html += `<line x1="${noteX - 8}" y1="${noteY}" x2="${noteX - 8}" y2="${noteY + 38}" stroke="#0f172a" stroke-width="1.8"/>`;
+      }
+
+      svg.innerHTML = html;
+    }
+
+    function nextNote() {
+      const mode = document.getElementById('rangeSelect').value;
+      const pool = mode === 'bordoes' ? NOTES.filter(n => n.group === 'bordoes') : NOTES;
+
+      let candidate;
+      do {
+        candidate = pool[Math.floor(Math.random() * pool.length)];
+      } while (currentNote && candidate.step === currentNote.step && pool.length > 1);
+
+      currentNote = candidate;
+      drawStaff(currentNote);
+    }
+
+    function checkAnswer(selectedKey) {
+      const fb = document.getElementById('feedback');
+      const showPos = document.getElementById('showPos').checked;
+
+      if (selectedKey === currentNote.key) {
+        score += 10 + streak * 2;
 
