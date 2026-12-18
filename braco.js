@@ -1,15 +1,14 @@
 const FRET_MAP = {
-  '-8':{c:7,f:0}, '-7':{c:7,f:2},
-  '-6':{c:6,f:0}, '-5':{c:6,f:1}, '-4':{c:6,f:3},
-  '-3':{c:5,f:0}, '-2':{c:5,f:2}, '-1':{c:5,f:3},
-  '0':{c:4,f:0},  '1':{c:4,f:2},  '2':{c:4,f:3},
-  '3':{c:3,f:0},  '4':{c:3,f:2},
-  '5':{c:2,f:0},  '6':{c:2,f:1},  '7':{c:2,f:3},
-  '8':{c:1,f:0},  '9':{c:1,f:1},  '10':{c:1,f:3}
+  C2:{c:7,f:0}, Cs2:{c:7,f:1}, D2:{c:7,f:2}, Eb2:{c:7,f:3},
+  E2:{c:6,f:0}, F2:{c:6,f:1},  Fs2:{c:6,f:2}, G2:{c:6,f:3}, Gs2:{c:6,f:4},
+  A2:{c:5,f:0}, Bb2:{c:5,f:1}, B2:{c:5,f:2},  C3:{c:5,f:3}, Cs3:{c:5,f:4},
+  D3:{c:4,f:0}, Eb3:{c:4,f:1}, E3:{c:4,f:2},  F3:{c:4,f:3}, Fs3:{c:4,f:4},
+  G3:{c:3,f:0}, Gs3:{c:3,f:1}, A3:{c:3,f:2},  Bb3:{c:3,f:3},
+  B3:{c:2,f:0}, C4:{c:2,f:1},  D4:{c:2,f:3},  E4:{c:1,f:0}
 };
 const LABELS = ['1ª E', '2ª B', '3ª G', '4ª D', '5ª A', '6ª E', '7ª C'];
 
-function drawFretboard(activeStep) {
+function drawFretboard(activeId) {
   const cv = document.getElementById('cvFret');
   if (!cv) return;
   const ctx = cv.getContext('2d');
@@ -37,8 +36,8 @@ function drawFretboard(activeStep) {
     ctx.fillText(LABELS[c - 1], 10, y + 4);
   }
 
-  if (activeStep !== null && FRET_MAP[String(activeStep)]) {
-    const pos = FRET_MAP[String(activeStep)];
+  if (activeId && FRET_MAP[activeId]) {
+    const pos = FRET_MAP[activeId];
     const py = y0 + (pos.c - 1) * sp;
     const px = pos.f === 0 ? x0 - 9 : x0 + (pos.f - 0.5) * fretW;
     ctx.fillStyle = pos.f === 0 ? '#10b981' : '#f59e0b';
@@ -48,10 +47,10 @@ function drawFretboard(activeStep) {
 }
 
 const _origAns = ans;
-ans = function(k) { const prev = cur; _origAns(k); if (locked && prev) drawFretboard(prev.s); };
+ans = function(k) { const prev = cur; _origAns(k); if (locked && prev) drawFretboard(prev.id); };
 const _origNext = nextNote;
 nextNote = function() { _origNext(); drawFretboard(null); };
 const _origPlay = playCur;
-playCur = function() { _origPlay(); if (cur) drawFretboard(cur.s); };
+playCur = function() { _origPlay(); if (cur) drawFretboard(cur.id); };
 
 drawFretboard(null);
