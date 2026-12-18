@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Treino 7 Cordas — Completo</title>
+<title>Treino 7 Cordas — 2 Compassos</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,sans-serif}
 body{margin:0;background:#0f172a;color:#f8fafc;display:flex;justify-content:center;padding:14px}
@@ -18,7 +18,7 @@ h1{font-size:1.05rem;margin:0;color:#f59e0b}
 select,button.btn{background:#0f172a;color:#f8fafc;border:1px solid #334155;padding:9px 10px;border-radius:8px;font-size:.88rem;cursor:pointer;flex:1}
 .box{background:#f8fafc;border-radius:12px;padding:6px;display:flex;justify-content:center;align-items:center}
 .fret-box{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:4px;display:flex;justify-content:center;align-items:center}
-canvas{width:100%;max-width:340px;height:auto;display:block}
+canvas{width:100%;max-width:420px;height:auto;display:block}
 .fb{min-height:42px;text-align:center;font-weight:600;font-size:.9rem;display:flex;align-items:center;justify-content:center;border-radius:8px;padding:8px;background:#0f172a}
 .ok{color:#10b981;border:1px solid #10b981}
 .err{color:#ef4444;border:1px solid #ef4444}
@@ -58,8 +58,7 @@ canvas{width:100%;max-width:340px;height:auto;display:block}
     </select>
     <button class="btn" onclick="playCur()">🔊 Ouvir Nota</button>
   </div>
-  <div class="box"><canvas id="cvBaix" width="420" height="190"></canvas></div>
-
+  <div class="box"><canvas id="cvStaff" width="320" height="190"></canvas></div>
   <div id="fb" class="fb">Identifique a nota no pentagrama</div>
   <div class="fret-box"><canvas id="cvFret" width="320" height="125"></canvas></div>
   <div class="grid">
@@ -78,8 +77,8 @@ canvas{width:100%;max-width:340px;height:auto;display:block}
     <button class="btn" onclick="playBaixaria()">🔊 Ouvir Frase</button>
     <button class="btn" onclick="nextBaixaria()">🎲 Nova Frase</button>
   </div>
-  <div class="box"><canvas id="cvBaix" width="320" height="190"></canvas></div>
-  <div id="bfb" class="fb">Leia a baixaria da esquerda para a direita (4 notas)</div>
+  <div class="box"><canvas id="cvBaix" width="420" height="190"></canvas></div>
+  <div id="bfb" class="fb">Compasso 1: leia a 1ª nota destacada em laranja</div>
   <div class="grid">
     <button class="nbtn" onclick="ansBaix('C')">Dó<small>C</small></button>
     <button class="nbtn" onclick="ansBaix('D')">Ré<small>D</small></button>
@@ -108,18 +107,14 @@ canvas{width:100%;max-width:340px;height:auto;display:block}
     <button class="btn" onclick="nextRhythm()">🎲 Novo</button>
   </div>
   <div class="box"><canvas id="cvRhythm" width="420" height="130"></canvas></div>
-
-  <div id="rfb" class="fb">Clique em "Valendo" e bata o ritmo abaixo</div>
+  <div id="rfb" class="fb">2 Compassos: ouça o padrão ou clique em "Valendo"</div>
   <button class="tap-btn" onpointerdown="registerTap()">🥁 BATER RITMO (ou Espaço)</button>
 </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/soundfont-player@0.12.0/dist/soundfont-player.min.js"></script>
-
 <script src="https://jsdelivr.net"></script>
-<script src="notas.js?v=14"></script>
-<script src="baixaria.js?v=14"></script>
-<script src="ritmo.js?v=14"></script>
-<script src="braco.js?v=14"></script>
+<script src="notas.js?v=15"></script>
+<script src="baixaria.js?v=15"></script>
+<script src="ritmo.js?v=15"></script>
+<script src="braco.js?v=15"></script>
 </body>
 </html>
-
