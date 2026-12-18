@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Treino 7 Cordas — Notas e Ritmo</title>
+<title>Treino 7 Cordas v2</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,sans-serif}
 body{margin:0;background:#0f172a;color:#f8fafc;display:flex;justify-content:center;padding:14px}
@@ -12,12 +12,11 @@ header{display:flex;justify-content:space-between;align-items:center}
 h1{font-size:1.05rem;margin:0;color:#f59e0b}
 .badge{background:#0f172a;padding:4px 10px;border-radius:99px;font-size:.85rem;font-weight:700}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0f172a;padding:4px;border-radius:10px}
-.tab{background:transparent;color:#94a3b8;border:0;padding:8px;border-radius:8px;font-weight:700;cursor:pointer}
+.tab{background:transparent;color:#94a3b8;border:0;padding:9px;border-radius:8px;font-weight:700;cursor:pointer}
 .tab.active{background:#f59e0b;color:#0f172a}
-.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.controls{display:flex;gap:8px;align-items:center}
 select,button.btn{background:#0f172a;color:#f8fafc;border:1px solid #334155;padding:9px 10px;border-radius:8px;font-size:.88rem;cursor:pointer;flex:1}
-button.btn:active{background:#334155}
-.box{background:#f8fafc;border-radius:12px;padding:8px;display:flex;justify-content:center;align-items:center;min-height:190px}
+.box{background:#f8fafc;border-radius:12px;padding:8px;display:flex;justify-content:center;align-items:center;min-height:180px}
 .fb{min-height:42px;text-align:center;font-weight:600;font-size:.92rem;display:flex;align-items:center;justify-content:center;border-radius:8px;padding:8px;background:#0f172a}
 .ok{color:#10b981;border:1px solid #10b981}
 .err{color:#ef4444;border:1px solid #ef4444}
@@ -29,13 +28,13 @@ button.btn:active{background:#334155}
 .tap-btn{background:#f59e0b;color:#0f172a;border:0;border-radius:12px;padding:18px;font-size:1.1rem;font-weight:800;cursor:pointer;user-select:none}
 .tap-btn:active{transform:scale(0.98);background:#d97706}
 .hidden{display:none!important}
-.bpm-wrap{display:flex;align-items:center;gap:6px;background:#0f172a;padding:6px 10px;border-radius:8px;border:1px solid #334155;font-size:.85rem}
+.bpm-wrap{display:flex;align-items:center;gap:6px;background:#0f172a;padding:7px 10px;border-radius:8px;border:1px solid #334155;font-size:.85rem}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
-  <h1>🎸 7 Cordas (Afinação Dó)</h1>
+  <h1>🎸 7 Cordas (Dó) <small style="color:#94a3b8">v2</small></h1>
   <div><span class="badge">⭐ <span id="sc">0</span></span> <span class="badge">🔥 <span id="st">0</span></span></div>
 </header>
 
@@ -44,7 +43,6 @@ button.btn:active{background:#334155}
   <button id="tRhythm" class="tab" onclick="setTab('rhythm')">🥁 Treino Rítmico</button>
 </div>
 
-<!-- MÓDULO 1: NOTAS -->
 <div id="secNotes" style="display:flex;flex-direction:column;gap:12px">
   <div class="controls">
     <select id="rng" onchange="nextNote()">
@@ -66,7 +64,6 @@ button.btn:active{background:#334155}
   </div>
 </div>
 
-<!-- MÓDULO 2: RITMO -->
 <div id="secRhythm" class="hidden" style="flex-direction:column;gap:12px">
   <div class="controls">
     <select id="meter" onchange="nextRhythm()">
@@ -79,13 +76,13 @@ button.btn:active{background:#334155}
     </div>
   </div>
   <div class="controls">
-    <button class="btn" onclick="playRhythmDemo()">🔊 Ouvir Ritmo</button>
-    <button class="btn" onclick="startRhythmTest()">▶ Valendo (Contar + Bater)</button>
+    <button class="btn" onclick="playRhythmDemo()">🔊 Ouvir</button>
+    <button class="btn" onclick="startRhythmTest()">▶ Valendo</button>
     <button class="btn" onclick="nextRhythm()">🎲 Novo</button>
   </div>
-  <div id="rhythmBox" class="box" style="min-height:140px"></div>
-  <div id="rfb" class="fb">Clique em "Valendo" e bata o ritmo no botão abaixo</div>
-  <button id="tapBtn" class="tap-btn" onpointerdown="registerTap()">🥁 BATER RITMO (ou Espaço)</button>
+  <div id="rhythmBox" class="box" style="min-height:130px"></div>
+  <div id="rfb" class="fb">Clique em "Valendo" e bata o ritmo abaixo</div>
+  <button class="tap-btn" onpointerdown="registerTap()">🥁 BATER RITMO (ou Espaço)</button>
 </div>
 </div>
 
@@ -96,11 +93,7 @@ function getCtx(){
   if(ctx.state==='suspended')ctx.resume();
   return ctx;
 }
-function addScore(pts){
-  sc+=pts;st++;
-  document.getElementById('sc').textContent=sc;
-  document.getElementById('st').textContent=st;
-}
+function addScore(p){sc+=p;st++;document.getElementById('sc').textContent=sc;document.getElementById('st').textContent=st;}
 function resetStreak(){st=0;document.getElementById('st').textContent=0;}
 
 function setTab(t){
@@ -111,7 +104,6 @@ function setTab(t){
   if(t==='rhythm'&&!curRhythm)nextRhythm();
 }
 
-/* --- MÓDULO NOTAS --- */
 const N=[
   {k:'C',n:'Dó',s:-8,f:65.41,p:'7ª solta (Dó)',g:'b'},{k:'D',n:'Ré',s:-7,f:73.42,p:'7ª casa 2',g:'b'},
   {k:'E',n:'Mi',s:-6,f:82.41,p:'6ª solta',g:'b'},{k:'F',n:'Fá',s:-5,f:87.31,p:'6ª casa 1',g:'b'},
@@ -137,7 +129,7 @@ function tone(f,dur=1.0){
 function playCur(){if(cur)tone(cur.f);}
 function drawStaff(n){
   const y0=95,sp=8,x=175,y=y0-(n.s-1)*sp;
-  let h='<svg viewBox="0 0 300 190" width="100%" height="190" xmlns="http://w3.org">';
+  let h='<svg viewBox="0 0 300 180" width="100%" height="180" xmlns="http://w3.org">';
   for(let i=0;i<5;i++)h+=`<line x1="25" y1="${y0-i*16}" x2="275" y2="${y0-i*16}" stroke="#1e293b" stroke-width="1.8"/>`;
   h+=`<text x="30" y="99" font-size="80" fill="#0f172a" font-family="serif">𝄞</text>`;
   if(n.s<=-1)for(let s=-1;s>=n.s;s-=2){let ly=y0-(s-1)*sp;h+=`<line x1="${x-18}" y1="${ly}" x2="${x+18}" y2="${ly}" stroke="#1e293b" stroke-width="1.8"/>`;}
@@ -167,27 +159,19 @@ function ans(k){
   }
 }
 
-/* --- MÓDULO RITMO --- */
-// Células de 1 tempo (em frações de semínima) e célula sincopada de 2 tempos
 const CELLS_1=[
-  {name:'Semínima',hits:[0],sym:'q'},
-  {name:'Duas Colcheias',hits:[0,0.5],sym:'ee'},
-  {name:'Pausa',hits:[],sym:'r'},
-  {name:'Colcheia + 2 Semicolcheias',hits:[0,0.5,0.75],sym:'ess'},
-  {name:'2 Semicolcheias + Colcheia',hits:[0,0.25,0.5],sym:'sse'}
+  {hits:[0],sym:'q'},{hits:[0,0.5],sym:'ee'},{hits:[],sym:'r'},
+  {hits:[0,0.5,0.75],sym:'ess'},{hits:[0,0.25,0.5],sym:'sse'}
 ];
-const SYNC_2={name:'Síncope Brasileira',hits:[0,0.5,1.5],sym:'sync'}; // ♪ ♩ ♪
-
+const SYNC_2={hits:[0,0.5,1.5],sym:'sync'};
 let curRhythm=null,isRecording=false,recordStart=0,userTaps=[],timers=[];
 function clearTimers(){timers.forEach(clearTimeout);timers=[];}
-
-function clickSound(accent=false){
+function clickSound(acc=false){
   const c=getCtx(),t=c.currentTime,o=c.createOscillator(),g=c.createGain();
-  o.frequency.value=accent?1100:750;
+  o.frequency.value=acc?1100:750;
   g.gain.setValueAtTime(0.35,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.06);
   o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+0.07);
 }
-
 function nextRhythm(){
   clearTimers();isRecording=false;
   const beats=parseInt(document.getElementById('meter').value);
@@ -196,3 +180,16 @@ function nextRhythm(){
     cells.push(SYNC_2);expected=[0,0.5,1.5];
   }else{
     for(let b=0;b<beats;b++){
+      const c=CELLS_1[Math.floor(Math.random()*CELLS_1.length)];
+      cells.push(c);
+      c.hits.forEach(h=>expected.push(offset+h));
+      offset+=1;
+    }
+    if(expected.length===0)return nextRhythm();
+  }
+  curRhythm={beats,cells,expected};
+  drawRhythm(beats,cells);
+  const rfb=document.getElementById('rfb');
+  rfb.textContent='Ouça o padrão ou clique em "Valendo" para praticar';rfb.className='fb';
+}
+function drawRhythm(beats,cells){
