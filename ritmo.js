@@ -1,93 +1,150 @@
+// Células de 1 tempo e células sincopadas de 2 tempos
 const CELLS_1 = [
-  {hits:[0],sym:'q'}, {hits:[0,0.5],sym:'ee'}, {hits:[],sym:'r'},
-  {hits:[0,0.5,0.75],sym:'ess'}, {hits:[0,0.25,0.5],sym:'sse'}
+  {len:1, hits:[0], sym:'q'},
+  {len:1, hits:[0, 0.5], sym:'ee'},
+  {len:1, hits:[], sym:'r'},
+  {len:1, hits:[0, 0.5, 0.75], sym:'ess'},
+  {len:1, hits:[0, 0.25, 0.5], sym:'sse'}
 ];
-const SYNC_2 = {hits:[0,0.5,1.5],sym:'sync'};
+const CELLS_2 = [
+  {len:2, hits:[0, 0.5, 1.5], sym:'sync'}, // Síncope brasileira (♪ ♩ ♪)
+  {len:2, hits:[0, 1.5], sym:'dqe'}        // Semínima pontuada + colcheia (♩. ♪)
+];
+
 let curRhythm = null, isRecording = false, recordStart = 0, userTaps = [], timers = [];
 
 function clearTimers() { timers.forEach(clearTimeout); timers = []; }
 
 function clickSound(acc = false) {
   const c = getCtx(), t = c.currentTime, o = c.createOscillator(), g = c.createGain();
-  o.frequency.value = acc ? 1100 : 750;
+  o.frequency.value = acc ? 1150 : 760;
   g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
   o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.07);
+}
+
+function buildBar(beats) {
+  let cells = [], rem = beats;
+  while (rem > 0) {
+    if (rem >= 2 && Math.random() < 0.45) {
+      const c = CELLS_2[Math.floor(Math.random() * CELLS_2.length)];
+      cells.push(c); rem -= 2;
+    } else {
+      const c = CELLS_1[Math.floor(Math.random() * CELLS_1.length)];
+      cells.push(c); rem -= 1;
+    }
+  }
+  return cells;
 }
 
 function nextRhythm() {
   clearTimers(); isRecording = false;
   const beats = parseInt(document.getElementById('meter').value, 10);
-  let cells = [], expected = [], offset = 0;
-  if (beats === 2 && Math.random() < 0.45) {
-    cells.push(SYNC_2); expected = [0, 0.5, 1.5];
-  } else {
-    for (let b = 0; b < beats; b++) {
-      const c = CELLS_1[Math.floor(Math.random() * CELLS_1.length)];
-      cells.push(c); c.hits.forEach(h => expected.push(offset + h)); offset += 1;
-    }
-    if (expected.length === 0) return nextRhythm();
-  }
-  curRhythm = {beats, cells, expected}; drawRhythm(beats, cells);
+  const bar1 = buildBar(beats), bar2 = buildBar(beats);
+  let expected = [], offset = 0;
+  [...bar1, ...bar2].forEach(c => {
+    c.hits.forEach(h => expected.push(offset + h));
+    offset += c.len;
+  });
+  if (expected.length < 2) return nextRhythm();
+  curRhythm = {beats, totalBeats: beats * 2, bar1, bar2, expected};
+  drawRhythm(beats, bar1, bar2);
   const rfb = document.getElementById('rfb');
-  rfb.textContent = 'Ouça o padrão ou clique em "Valendo" para praticar'; rfb.className = 'fb';
+  rfb.textContent = '2 Compassos: ouça o padrão ou clique em "Valendo"';
+  rfb.className = 'fb';
 }
 
-function drawRhythm(beats, cells) {
+function drawRhythm(beats, bar1, bar2) {
   const cv = document.getElementById('cvRhythm'), ctx = cv.getContext('2d');
   ctx.clearRect(0, 0, cv.width, cv.height);
   ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(20, 80); ctx.lineTo(300, 80); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(16, 80); ctx.lineTo(408, 80); ctx.stroke();
+
   ctx.fillStyle = '#0f172a'; ctx.font = 'bold 22px system-ui';
-  ctx.fillText(String(beats), 28, 74); ctx.fillText('4', 28, 98);
-  const note = nx => {
+  ctx.fillText(String(beats), 22, 74); ctx.fillText('4', 22, 98);
+
+  const note = (nx, dot = false) => {
     ctx.save(); ctx.translate(nx, 80); ctx.rotate(-0.26);
-    ctx.beginPath(); ctx.ellipse(0, 0, 7, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(nx + 6, 80); ctx.lineTo(nx + 6, 46); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 4.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(nx + 5.5, 80); ctx.lineTo(nx + 5.5, 46); ctx.stroke();
+    if (dot) { ctx.beginPath(); ctx.arc(nx + 13, 76, 2.3, 0, Math.PI * 2); ctx.fill(); }
   };
   const beam = (x1, x2, y, w) => { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke(); };
-  let x = 68, step = beats === 2 ? 112 : 56;
-  cells.forEach(c => {
-    if (c.sym === 'q') note(x + 20);
-    else if (c.sym === 'r') { ctx.font = '28px serif'; ctx.fillText('𝄽', x + 14, 88); }
-    else if (c.sym === 'ee') { note(x + 10); note(x + 40); beam(x + 16, x + 46, 46, 4); }
-    else if (c.sym === 'ess') { note(x + 6); note(x + 32); note(x + 50); beam(x + 12, x + 56, 46, 4); beam(x + 38, x + 56, 52, 3); }
-    else if (c.sym === 'sse') { note(x + 6); note(x + 24); note(x + 50); beam(x + 12, x + 56, 46, 4); beam(x + 12, x + 30, 52, 3); }
-    else if (c.sym === 'sync') { note(x + 15); beam(x + 21, x + 31, 48, 3); note(x + 75); note(x + 145); beam(x + 151, x + 161, 48, 3); }
-    x += step;
-  });
-  ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(298, 60); ctx.lineTo(298, 100); ctx.stroke();
+
+  const renderBar = (cells, startX, barW) => {
+    let x = startX, unit = barW / beats;
+    cells.forEach(c => {
+      const w = unit * c.len;
+      if (c.sym === 'q') note(x + w * 0.35);
+      else if (c.sym === 'r') { ctx.font = '26px serif'; ctx.fillText('𝄽', x + w * 0.3, 88); }
+      else if (c.sym === 'ee') { note(x + w * 0.2); note(x + w * 0.65); beam(x + w * 0.2 + 5.5, x + w * 0.65 + 5.5, 46, 3.5); }
+      else if (c.sym === 'ess') {
+        note(x + w * 0.12); note(x + w * 0.5); note(x + w * 0.78);
+        beam(x + w * 0.12 + 5.5, x + w * 0.78 + 5.5, 46, 3.5); beam(x + w * 0.5 + 5.5, x + w * 0.78 + 5.5, 52, 2.8);
+      } else if (c.sym === 'sse') {
+        note(x + w * 0.12); note(x + w * 0.4); note(x + w * 0.78);
+        beam(x + w * 0.12 + 5.5, x + w * 0.78 + 5.5, 46, 3.5); beam(x + w * 0.12 + 5.5, x + w * 0.4 + 5.5, 52, 2.8);
+      } else if (c.sym === 'sync') {
+        note(x + w * 0.12); beam(x + w * 0.12 + 5.5, x + w * 0.12 + 14, 48, 3);
+        note(x + w * 0.45);
+        note(x + w * 0.8); beam(x + w * 0.8 + 5.5, x + w * 0.8 + 14, 48, 3);
+      } else if (c.sym === 'dqe') {
+        note(x + w * 0.18, true);
+        note(x + w * 0.78); beam(x + w * 0.78 + 5.5, x + w * 0.78 + 14, 48, 3);
+      }
+      x += w;
+    });
+  };
+
+  renderBar(bar1, 56, 166);
+  // Barra divisória entre Compasso 1 e Compasso 2
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(230, 58); ctx.lineTo(230, 102); ctx.stroke();
+
+  renderBar(bar2, 240, 162);
+  // Barra final dupla
+  ctx.beginPath(); ctx.moveTo(403, 58); ctx.lineTo(403, 102); ctx.stroke();
+  ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(408, 58); ctx.lineTo(408, 102); ctx.stroke();
 }
 
 function playRhythmDemo() {
   if (!curRhythm) return;
   clearTimers(); isRecording = false;
-  const bpm = parseInt(document.getElementById('bpm').value, 10), beatMs = 60000 / bpm, beats = curRhythm.beats;
-  const rfb = document.getElementById('rfb');
-  for (let i = 0; i < beats * 2; i++) {
+  const bpm = parseInt(document.getElementById('bpm').value, 10), beatMs = 60000 / bpm;
+  const {beats, totalBeats, expected} = curRhythm, rfb = document.getElementById('rfb');
+  for (let i = 0; i < beats + totalBeats; i++) {
     timers.push(setTimeout(() => {
       clickSound(i % beats === 0);
-      rfb.textContent = i < beats ? 'Contagem: ' + (i + 1) + '...' : 'Ouvindo: tempo ' + ((i % beats) + 1);
+      if (i < beats) rfb.textContent = 'Contagem: ' + (i + 1) + '...';
+      else {
+        const curBeat = i - beats;
+        const barNum = curBeat < beats ? 'Compasso 1' : 'Compasso 2';
+        rfb.textContent = 'Ouvindo ' + barNum + ' — tempo ' + ((curBeat % beats) + 1);
+      }
       rfb.className = 'fb warn';
     }, i * beatMs));
   }
-  curRhythm.expected.forEach(pos => timers.push(setTimeout(() => tone(130.8, 0.28), (beats + pos) * beatMs)));
-  timers.push(setTimeout(() => { rfb.textContent = 'Sua vez! Clique em "Valendo"'; rfb.className = 'fb'; }, (beats * 2 + 0.3) * beatMs));
+  expected.forEach(pos => timers.push(setTimeout(() => tone(130.8, 0.28), (beats + pos) * beatMs)));
+  timers.push(setTimeout(() => { rfb.textContent = 'Sua vez! Clique em "Valendo"'; rfb.className = 'fb'; }, (beats + totalBeats + 0.3) * beatMs));
 }
 
 function startRhythmTest() {
   if (!curRhythm) return;
   clearTimers(); userTaps = []; isRecording = false;
-  const bpm = parseInt(document.getElementById('bpm').value, 10), beatMs = 60000 / bpm, beats = curRhythm.beats;
-  const rfb = document.getElementById('rfb');
+  const bpm = parseInt(document.getElementById('bpm').value, 10), beatMs = 60000 / bpm;
+  const {beats, totalBeats} = curRhythm, rfb = document.getElementById('rfb');
   for (let i = 0; i < beats; i++) {
     timers.push(setTimeout(() => { clickSound(i === 0); rfb.textContent = 'Prepare-se: ' + (i + 1) + '...'; rfb.className = 'fb warn'; }, i * beatMs));
   }
   timers.push(setTimeout(() => {
     isRecording = true; recordStart = performance.now();
-    for (let b = 0; b < beats; b++) {
-      timers.push(setTimeout(() => { clickSound(b === 0); rfb.textContent = '🔥 BATA AGORA! Tempo ' + (b + 1); }, b * beatMs));
+    for (let b = 0; b < totalBeats; b++) {
+      timers.push(setTimeout(() => {
+        clickSound(b % beats === 0);
+        const barNum = b < beats ? 'Compasso 1' : 'Compasso 2';
+        rfb.textContent = '🔥 ' + barNum + ' — Tempo ' + ((b % beats) + 1);
+      }, b * beatMs));
     }
-    timers.push(setTimeout(evaluateRhythm, (beats + 0.35) * beatMs));
+    timers.push(setTimeout(evaluateRhythm, (totalBeats + 0.35) * beatMs));
   }, beats * beatMs));
 }
 
@@ -103,15 +160,15 @@ function evaluateRhythm() {
   const rfb = document.getElementById('rfb');
   if (userTaps.length !== expMs.length) {
     resetStreak();
-    rfb.textContent = '✖ Você bateu ' + userTaps.length + ' notas, mas o compasso tem ' + expMs.length + '. Tente de novo!';
+    rfb.textContent = '✖ Você bateu ' + userTaps.length + ' notas, mas os 2 compassos têm ' + expMs.length + '. Tente de novo!';
     rfb.className = 'fb err'; return;
   }
   let maxErr = 0;
   for (let i = 0; i < expMs.length; i++) maxErr = Math.max(maxErr, Math.abs(userTaps[i] - expMs[i]));
-  if (maxErr <= 195) {
-    addScore(20 + st * 3);
-    rfb.textContent = '✔ Cravado no tempo! (desvio máx: ' + Math.round(maxErr) + 'ms)';
-    rfb.className = 'fb ok'; setTimeout(nextRhythm, 1300);
+  if (maxErr <= 210) {
+    addScore(35 + st * 4);
+    rfb.textContent = '✔ Cravou os 2 compassos! (desvio máx: ' + Math.round(maxErr) + 'ms)';
+    rfb.className = 'fb ok'; setTimeout(nextRhythm, 1400);
   } else {
     resetStreak();
     rfb.textContent = '✖ Fora do tempo (desvio de ' + Math.round(maxErr) + 'ms). Tente de novo!';
