@@ -9,17 +9,24 @@ function setTab(t) {
   if (t === 'baixaria') nextBaixaria();
 }
 
-// Padrões melódicos típicos de 7 cordas (índices dos bordões: 0=Dó2, 1=Ré2, 2=Mi2, 3=Fá2, 4=Sol2, 5=Lá2, 6=Si2, 7=Dó3, 8=Ré3)
-const PATTERNS = [, // Descida clássica ao 7º bordão + arpejo de Dó, // Escala descendente completa até a 7ª solta, // Bordão pedal em Dó + resposta no 5º grau (Sol), // Arpejo descendente + bordadura no grave, // Subida para Dó3 + queda para Dó2, // Condução sobre o 5º grau (Sol7), // Frase de samba-choro ida e volta
-  [8, 7, 6, 5, 4, 2, 1, 0]  // Chamada aguda nos bordões resolvendo no Dó
+// Índices dos bordões: 0=Dó2(7ª), 1=Ré2, 2=Mi2(6ª), 3=Fá2, 4=Sol2, 5=Lá2(5ª), 6=Si2, 7=Dó3, 8=Ré3(4ª)
+const PATTERNS = [
+  '4,3,2,1,0,2,4,7',
+  '7,6,5,4,3,2,1,0',
+  '0,4,0,5,0,4,2,0',
+  '7,4,2,0,1,2,1,0',
+  '0,2,4,7,5,4,2,0',
+  '4,5,6,7,6,5,4,0',
+  '2,3,4,5,4,3,2,0',
+  '8,7,6,5,4,2,1,0'
 ];
 
 let phrase = [], bIdx = 0;
 
 function nextBaixaria() {
   const pool = N.filter(x => x.g === 'b');
-  const pat = PATTERNS[Math.floor(Math.random() * PATTERNS.length)];
-  phrase = pat.map(idx => pool[idx]);
+  const raw = PATTERNS[Math.floor(Math.random() * PATTERNS.length)];
+  phrase = raw.split(',').map(i => pool[parseInt(i, 10)]);
   bIdx = 0;
   drawBaixaria();
   const bfb = document.getElementById('bfb');
@@ -32,20 +39,19 @@ function drawBaixaria() {
   ctx.clearRect(0, 0, cv.width, cv.height);
   const y0 = 95, sp = 8;
 
-  // Pentagrama e Clave de Sol
   ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.8;
   for (let i = 0; i < 5; i++) {
     ctx.beginPath(); ctx.moveTo(16, y0 - i * 16); ctx.lineTo(408, y0 - i * 16); ctx.stroke();
   }
   ctx.fillStyle = '#0f172a'; ctx.font = '80px serif'; ctx.fillText('𝄞', 18, 102);
 
-  // Barra divisória entre Compasso 1 e Compasso 2 + Barra final dupla
+  // Barra divisória (Compasso 1 | Compasso 2) e Barra final dupla
   ctx.beginPath(); ctx.moveTo(234, y0 - 64); ctx.lineTo(234, y0); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(403, y0 - 64); ctx.lineTo(403, y0); ctx.stroke();
   ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(408, y0 - 64); ctx.lineTo(408, y0); ctx.stroke();
 
-  const xs =;
+  const xs = '82,118,154,190,254,290,326,362'.split(',').map(Number);
   const stemTops = [];
 
   phrase.forEach((n, i) => {
@@ -71,8 +77,8 @@ function drawBaixaria() {
   });
 
   // Bandeirolas ligando grupos de 4 colcheias por compasso
-  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.5;
-  [0, 4].forEach(start => {
+  ctx.strokeStyle = '#0f172a';
+  '0,4'.split(',').map(Number).forEach(start => {
     const beamY = Math.min(...stemTops.slice(start, start + 4).map(s => s.topY));
     for (let k = start; k < start + 4; k++) {
       ctx.lineWidth = 1.8;
