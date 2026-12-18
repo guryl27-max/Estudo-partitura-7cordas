@@ -12,10 +12,9 @@ header{display:flex;justify-content:space-between;align-items:center;border-bott
 h1{font-size:1.1rem;margin:0;color:#f59e0b}
 .badge{background:#0f172a;padding:4px 10px;border-radius:99px;font-size:.85rem;font-weight:700}
 .controls{display:flex;gap:8px}
-select,button.btn{background:#0f172a;color:#f8fafc;border:1px solid #334155;padding:9px;border-radius:8px;font-size:.9rem;cursor:pointer;flex:1}
-.staff-box{background:#f8fafc;border-radius:12px;padding:8px;display:flex;justify-content:center}
-svg{width:100%;max-width:320px;height:210px}
-.fb{min-height:42px;text-align:center;font-weight:600;display:flex;align-items:center;justify-content:center;border-radius:8px;padding:8px;background:#0f172a}
+select,button.btn{background:#0f172a;color:#f8fafc;border:1px solid #334155;padding:10px;border-radius:8px;font-size:.9rem;cursor:pointer;flex:1}
+.staff-box{background:#f8fafc;border-radius:12px;padding:8px;display:flex;justify-content:center;align-items:center;min-height:220px}
+.fb{min-height:44px;text-align:center;font-weight:600;display:flex;align-items:center;justify-content:center;border-radius:8px;padding:8px;background:#0f172a}
 .ok{color:#10b981;border:1px solid #10b981}
 .err{color:#ef4444;border:1px solid #ef4444}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
@@ -37,7 +36,7 @@ svg{width:100%;max-width:320px;height:210px}
   </select>
   <button class="btn" onclick="playCur()">🔊 Ouvir Nota</button>
 </div>
-<div class="staff-box"><svg id="svg" viewBox="0 0 300 210"></svg></div>
+<div id="staffBox" class="staff-box"></div>
 <div id="fb" class="fb">Identifique a nota no pentagrama</div>
 <div class="grid">
   <button class="nbtn" onclick="ans('C')">Dó<small>C</small></button>
@@ -73,25 +72,30 @@ const N=[
 ];
 let cur=null,sc=0,st=0,ctx=null;
 function tone(f){
-  if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
-  if(ctx.state==='suspended')ctx.resume();
-  const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
-  o.type='triangle';o.frequency.value=f;
-  g.gain.setValueAtTime(0.001,t);
-  g.gain.exponentialRampToValueAtTime(0.4,t+0.02);
-  g.gain.exponentialRampToValueAtTime(0.001,t+1);
-  o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+1.05);
+  try{
+    if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==='suspended')ctx.resume();
+    const t=ctx.currentTime,o=ctx.createOscillator(),flt=ctx.createBiquadFilter(),g=ctx.createGain();
+    o.type='sawtooth';o.frequency.value=f;
+    flt.type='lowpass';flt.frequency.setValueAtTime(900,t);flt.frequency.exponentialRampToValueAtTime(220,t+1);
+    g.gain.setValueAtTime(0.001,t);
+    g.gain.exponentialRampToValueAtTime(0.5,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001,t+1.1);
+    o.connect(flt);flt.connect(g);g.connect(ctx.destination);
+    o.start(t);o.stop(t+1.15);
+  }catch(e){}
 }
 function playCur(){if(cur)tone(cur.f);}
 function draw(n){
   const y0=105,sp=8,x=175,y=y0-(n.s-1)*sp;
-  let h='';
-  for(let i=0;i<5;i++)h+=`<line x1="25" y1="${y0-i*16}" x2="275" y2="${y0-i*16}" stroke="#1e293b" stroke-width="1.5"/>`;
-  h+=`<text x="32" y="109" font-size="80" fill="#0f172a" font-family="serif">𝄞</text>`;
-  if(n.s<=-1)for(let s=-1;s>=n.s;s-=2){let ly=y0-(s-1)*sp;h+=`<line x1="${x-18}" y1="${ly}" x2="${x+18}" y2="${ly}" stroke="#1e293b" stroke-width="1.5"/>`;}
+  let h='<svg viewBox="0 0 300 210" width="100%" height="210" xmlns="http://w3.org">';
+  for(let i=0;i<5;i++)h+=`<line x1="25" y1="${y0-i*16}" x2="275" y2="${y0-i*16}" stroke="#1e293b" stroke-width="1.8"/>`;
+  h+=`<text x="30" y="109" font-size="82" fill="#0f172a" font-family="serif">𝄞</text>`;
+  if(n.s<=-1)for(let s=-1;s>=n.s;s-=2){let ly=y0-(s-1)*sp;h+=`<line x1="${x-18}" y1="${ly}" x2="${x+18}" y2="${ly}" stroke="#1e293b" stroke-width="1.8"/>`;}
   h+=`<ellipse cx="${x}" cy="${y}" rx="9" ry="6.5" transform="rotate(-15 ${x} ${y})" fill="#0f172a"/>`;
-  h+=n.s<5?`<line x1="${x+8}" y1="${y}" x2="${x+8}" y2="${y-36}" stroke="#0f172a" stroke-width="1.8"/>`:`<line x1="${x-8}" y1="${y}" x2="${x-8}" y2="${y+36}" stroke="#0f172a" stroke-width="1.8"/>`;
-  document.getElementById('svg').innerHTML=h;
+  h+=n.s<5?`<line x1="${x+8}" y1="${y}" x2="${x+8}" y2="${y-36}" stroke="#0f172a" stroke-width="2"/>`:`<line x1="${x-8}" y1="${y}" x2="${x-8}" y2="${y+36}" stroke="#0f172a" stroke-width="2"/>`;
+  h+='</svg>';
+  document.getElementById('staffBox').innerHTML=h;
 }
 function nextNote(){
   const m=document.getElementById('rng').value;
@@ -106,13 +110,13 @@ function ans(k){
     fb.textContent=`✔ ${cur.n} — ${cur.p}`;fb.className='fb ok';
     document.getElementById('sc').textContent=sc;
     document.getElementById('st').textContent=st;
-    setTimeout(nextNote,650);
+    setTimeout(nextNote,750);
   }else{
     st=0;document.getElementById('st').textContent=st;
     fb.textContent='✖ Tente novamente';fb.className='fb err';
   }
 }
-nextNote();
+window.onload=nextNote;
 </script>
 </body>
 </html>
