@@ -58,7 +58,8 @@ canvas{width:100%;max-width:340px;height:auto;display:block}
     </select>
     <button class="btn" onclick="playCur()">🔊 Ouvir Nota</button>
   </div>
-  <div class="box"><canvas id="cvStaff" width="320" height="190"></canvas></div>
+  <div class="box"><canvas id="cvBaix" width="420" height="190"></canvas></div>
+
   <div id="fb" class="fb">Identifique a nota no pentagrama</div>
   <div class="fret-box"><canvas id="cvFret" width="320" height="125"></canvas></div>
   <div class="grid">
@@ -106,17 +107,19 @@ canvas{width:100%;max-width:340px;height:auto;display:block}
     <button class="btn" onclick="startRhythmTest()">▶ Valendo</button>
     <button class="btn" onclick="nextRhythm()">🎲 Novo</button>
   </div>
-  <div class="box"><canvas id="cvRhythm" width="320" height="130"></canvas></div>
+  <div class="box"><canvas id="cvRhythm" width="420" height="130"></canvas></div>
+
   <div id="rfb" class="fb">Clique em "Valendo" e bata o ritmo abaixo</div>
   <button class="tap-btn" onpointerdown="registerTap()">🥁 BATER RITMO (ou Espaço)</button>
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/soundfont-player@0.12.0/dist/soundfont-player.min.js"></script>
 
-<script src="notas.js?v=13"></script>
-<script src="baixaria.js?v=13"></script>
-<script src="ritmo.js?v=13"></script>
-<script src="braco.js?v=13"></script>
+<script src="https://jsdelivr.net"></script>
+<script src="notas.js?v=14"></script>
+<script src="baixaria.js?v=14"></script>
+<script src="ritmo.js?v=14"></script>
+<script src="braco.js?v=14"></script>
 </body>
 </html>
 
