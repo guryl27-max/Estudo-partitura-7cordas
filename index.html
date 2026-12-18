@@ -3,94 +3,143 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Treino 7 Cordas</title>
+<title>Treino 7 Cordas — Notas e Ritmo</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,sans-serif}
-body{margin:0;background:#0f172a;color:#f8fafc;display:flex;justify-content:center;padding:16px}
-.app{width:100%;max-width:500px;background:#1e293b;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px}
-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:10px}
-h1{font-size:1.1rem;margin:0;color:#f59e0b}
+body{margin:0;background:#0f172a;color:#f8fafc;display:flex;justify-content:center;padding:14px}
+.app{width:100%;max-width:520px;background:#1e293b;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:1.05rem;margin:0;color:#f59e0b}
 .badge{background:#0f172a;padding:4px 10px;border-radius:99px;font-size:.85rem;font-weight:700}
-.controls{display:flex;gap:8px}
-select,button.btn{background:#0f172a;color:#f8fafc;border:1px solid #334155;padding:10px;border-radius:8px;font-size:.9rem;cursor:pointer;flex:1}
-.staff-box{background:#f8fafc;border-radius:12px;padding:8px;display:flex;justify-content:center;align-items:center;min-height:220px}
-.fb{min-height:44px;text-align:center;font-weight:600;display:flex;align-items:center;justify-content:center;border-radius:8px;padding:8px;background:#0f172a}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0f172a;padding:4px;border-radius:10px}
+.tab{background:transparent;color:#94a3b8;border:0;padding:8px;border-radius:8px;font-weight:700;cursor:pointer}
+.tab.active{background:#f59e0b;color:#0f172a}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,button.btn{background:#0f172a;color:#f8fafc;border:1px solid #334155;padding:9px 10px;border-radius:8px;font-size:.88rem;cursor:pointer;flex:1}
+button.btn:active{background:#334155}
+.box{background:#f8fafc;border-radius:12px;padding:8px;display:flex;justify-content:center;align-items:center;min-height:190px}
+.fb{min-height:42px;text-align:center;font-weight:600;font-size:.92rem;display:flex;align-items:center;justify-content:center;border-radius:8px;padding:8px;background:#0f172a}
 .ok{color:#10b981;border:1px solid #10b981}
 .err{color:#ef4444;border:1px solid #ef4444}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.nbtn{background:#334155;color:#fff;border:0;border-radius:10px;padding:14px 2px;font-size:1rem;font-weight:700;cursor:pointer}
+.warn{color:#f59e0b;border:1px solid #f59e0b}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.nbtn{background:#334155;color:#fff;border:0;border-radius:10px;padding:13px 2px;font-size:.95rem;font-weight:700;cursor:pointer}
 .nbtn:active{background:#f59e0b;color:#0f172a}
-.nbtn small{display:block;font-size:.7rem;font-weight:400;opacity:.8}
+.nbtn small{display:block;font-size:.68rem;font-weight:400;opacity:.8}
+.tap-btn{background:#f59e0b;color:#0f172a;border:0;border-radius:12px;padding:18px;font-size:1.1rem;font-weight:800;cursor:pointer;user-select:none}
+.tap-btn:active{transform:scale(0.98);background:#d97706}
+.hidden{display:none!important}
+.bpm-wrap{display:flex;align-items:center;gap:6px;background:#0f172a;padding:6px 10px;border-radius:8px;border:1px solid #334155;font-size:.85rem}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
-  <h1>🎸 7 Cordas (Dó)</h1>
+  <h1>🎸 7 Cordas (Afinação Dó)</h1>
   <div><span class="badge">⭐ <span id="sc">0</span></span> <span class="badge">🔥 <span id="st">0</span></span></div>
 </header>
-<div class="controls">
-  <select id="rng" onchange="nextNote()">
-    <option value="b">Bordões (7ª Dó até 4ª)</option>
-    <option value="t">Braço Completo</option>
-  </select>
-  <button class="btn" onclick="playCur()">🔊 Ouvir Nota</button>
+
+<div class="tabs">
+  <button id="tNotes" class="tab active" onclick="setTab('notes')">🎼 Leitura de Notas</button>
+  <button id="tRhythm" class="tab" onclick="setTab('rhythm')">🥁 Treino Rítmico</button>
 </div>
-<div id="staffBox" class="staff-box"></div>
-<div id="fb" class="fb">Identifique a nota no pentagrama</div>
-<div class="grid">
-  <button class="nbtn" onclick="ans('C')">Dó<small>C</small></button>
-  <button class="nbtn" onclick="ans('D')">Ré<small>D</small></button>
-  <button class="nbtn" onclick="ans('E')">Mi<small>E</small></button>
-  <button class="nbtn" onclick="ans('F')">Fá<small>F</small></button>
-  <button class="nbtn" onclick="ans('G')">Sol<small>G</small></button>
-  <button class="nbtn" onclick="ans('A')">Lá<small>A</small></button>
-  <button class="nbtn" onclick="ans('B')">Si<small>B</small></button>
+
+<!-- MÓDULO 1: NOTAS -->
+<div id="secNotes" style="display:flex;flex-direction:column;gap:12px">
+  <div class="controls">
+    <select id="rng" onchange="nextNote()">
+      <option value="b">Bordões (7ª Dó até 4ª)</option>
+      <option value="t">Braço Completo</option>
+    </select>
+    <button class="btn" onclick="playCur()">🔊 Ouvir Nota</button>
+  </div>
+  <div id="staffBox" class="box"></div>
+  <div id="fb" class="fb">Identifique a nota no pentagrama</div>
+  <div class="grid">
+    <button class="nbtn" onclick="ans('C')">Dó<small>C</small></button>
+    <button class="nbtn" onclick="ans('D')">Ré<small>D</small></button>
+    <button class="nbtn" onclick="ans('E')">Mi<small>E</small></button>
+    <button class="nbtn" onclick="ans('F')">Fá<small>F</small></button>
+    <button class="nbtn" onclick="ans('G')">Sol<small>G</small></button>
+    <button class="nbtn" onclick="ans('A')">Lá<small>A</small></button>
+    <button class="nbtn" onclick="ans('B')">Si<small>B</small></button>
+  </div>
+</div>
+
+<!-- MÓDULO 2: RITMO -->
+<div id="secRhythm" class="hidden" style="flex-direction:column;gap:12px">
+  <div class="controls">
+    <select id="meter" onchange="nextRhythm()">
+      <option value="2">2/4 (Choro / Samba)</option>
+      <option value="4">4/4 (Padrão)</option>
+    </select>
+    <div class="bpm-wrap">
+      <span>BPM: <b id="bpmVal">75</b></span>
+      <input type="range" id="bpm" min="55" max="120" value="75" oninput="document.getElementById('bpmVal').textContent=this.value" style="width:75px">
+    </div>
+  </div>
+  <div class="controls">
+    <button class="btn" onclick="playRhythmDemo()">🔊 Ouvir Ritmo</button>
+    <button class="btn" onclick="startRhythmTest()">▶ Valendo (Contar + Bater)</button>
+    <button class="btn" onclick="nextRhythm()">🎲 Novo</button>
+  </div>
+  <div id="rhythmBox" class="box" style="min-height:140px"></div>
+  <div id="rfb" class="fb">Clique em "Valendo" e bata o ritmo no botão abaixo</div>
+  <button id="tapBtn" class="tap-btn" onpointerdown="registerTap()">🥁 BATER RITMO (ou Espaço)</button>
 </div>
 </div>
+
 <script>
+let sc=0,st=0,ctx=null;
+function getCtx(){
+  if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==='suspended')ctx.resume();
+  return ctx;
+}
+function addScore(pts){
+  sc+=pts;st++;
+  document.getElementById('sc').textContent=sc;
+  document.getElementById('st').textContent=st;
+}
+function resetStreak(){st=0;document.getElementById('st').textContent=0;}
+
+function setTab(t){
+  document.getElementById('tNotes').classList.toggle('active',t==='notes');
+  document.getElementById('tRhythm').classList.toggle('active',t==='rhythm');
+  document.getElementById('secNotes').classList.toggle('hidden',t!=='notes');
+  document.getElementById('secRhythm').classList.toggle('hidden',t!=='rhythm');
+  if(t==='rhythm'&&!curRhythm)nextRhythm();
+}
+
+/* --- MÓDULO NOTAS --- */
 const N=[
-  {k:'C',n:'Dó',s:-8,f:65.41,p:'7ª solta (Dó)',g:'b'},
-  {k:'D',n:'Ré',s:-7,f:73.42,p:'7ª casa 2',g:'b'},
-  {k:'E',n:'Mi',s:-6,f:82.41,p:'6ª solta',g:'b'},
-  {k:'F',n:'Fá',s:-5,f:87.31,p:'6ª casa 1',g:'b'},
-  {k:'G',n:'Sol',s:-4,f:98.00,p:'6ª casa 3',g:'b'},
-  {k:'A',n:'Lá',s:-3,f:110.0,p:'5ª solta',g:'b'},
-  {k:'B',n:'Si',s:-2,f:123.5,p:'5ª casa 2',g:'b'},
-  {k:'C',n:'Dó',s:-1,f:130.8,p:'5ª casa 3',g:'b'},
-  {k:'D',n:'Ré',s:0,f:146.8,p:'4ª solta',g:'b'},
-  {k:'E',n:'Mi',s:1,f:164.8,p:'4ª casa 2',g:'b'},
-  {k:'F',n:'Fá',s:2,f:174.6,p:'4ª casa 3',g:'t'},
-  {k:'G',n:'Sol',s:3,f:196.0,p:'3ª solta',g:'t'},
-  {k:'A',n:'Lá',s:4,f:220.0,p:'3ª casa 2',g:'t'},
-  {k:'B',n:'Si',s:5,f:246.9,p:'2ª solta',g:'t'},
-  {k:'C',n:'Dó',s:6,f:261.6,p:'2ª casa 1',g:'t'},
-  {k:'D',n:'Ré',s:7,f:293.7,p:'2ª casa 3',g:'t'},
-  {k:'E',n:'Mi',s:8,f:329.6,p:'1ª solta',g:'t'},
-  {k:'F',n:'Fá',s:9,f:349.2,p:'1ª casa 1',g:'t'},
+  {k:'C',n:'Dó',s:-8,f:65.41,p:'7ª solta (Dó)',g:'b'},{k:'D',n:'Ré',s:-7,f:73.42,p:'7ª casa 2',g:'b'},
+  {k:'E',n:'Mi',s:-6,f:82.41,p:'6ª solta',g:'b'},{k:'F',n:'Fá',s:-5,f:87.31,p:'6ª casa 1',g:'b'},
+  {k:'G',n:'Sol',s:-4,f:98.00,p:'6ª casa 3',g:'b'},{k:'A',n:'Lá',s:-3,f:110.0,p:'5ª solta',g:'b'},
+  {k:'B',n:'Si',s:-2,f:123.5,p:'5ª casa 2',g:'b'},{k:'C',n:'Dó',s:-1,f:130.8,p:'5ª casa 3',g:'b'},
+  {k:'D',n:'Ré',s:0,f:146.8,p:'4ª solta',g:'b'},{k:'E',n:'Mi',s:1,f:164.8,p:'4ª casa 2',g:'b'},
+  {k:'F',n:'Fá',s:2,f:174.6,p:'4ª casa 3',g:'t'},{k:'G',n:'Sol',s:3,f:196.0,p:'3ª solta',g:'t'},
+  {k:'A',n:'Lá',s:4,f:220.0,p:'3ª casa 2',g:'t'},{k:'B',n:'Si',s:5,f:246.9,p:'2ª solta',g:'t'},
+  {k:'C',n:'Dó',s:6,f:261.6,p:'2ª casa 1',g:'t'},{k:'D',n:'Ré',s:7,f:293.7,p:'2ª casa 3',g:'t'},
+  {k:'E',n:'Mi',s:8,f:329.6,p:'1ª solta',g:'t'},{k:'F',n:'Fá',s:9,f:349.2,p:'1ª casa 1',g:'t'},
   {k:'G',n:'Sol',s:10,f:392.0,p:'1ª casa 3',g:'t'}
 ];
-let cur=null,sc=0,st=0,ctx=null;
-function tone(f){
+let cur=null,locked=false;
+function tone(f,dur=1.0){
   try{
-    if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
-    if(ctx.state==='suspended')ctx.resume();
-    const t=ctx.currentTime,o=ctx.createOscillator(),flt=ctx.createBiquadFilter(),g=ctx.createGain();
+    const c=getCtx(),t=c.currentTime,o=c.createOscillator(),flt=c.createBiquadFilter(),g=c.createGain();
     o.type='sawtooth';o.frequency.value=f;
-    flt.type='lowpass';flt.frequency.setValueAtTime(900,t);flt.frequency.exponentialRampToValueAtTime(220,t+1);
-    g.gain.setValueAtTime(0.001,t);
-    g.gain.exponentialRampToValueAtTime(0.5,t+0.02);
-    g.gain.exponentialRampToValueAtTime(0.001,t+1.1);
-    o.connect(flt);flt.connect(g);g.connect(ctx.destination);
-    o.start(t);o.stop(t+1.15);
+    flt.type='lowpass';flt.frequency.setValueAtTime(950,t);flt.frequency.exponentialRampToValueAtTime(240,t+dur);
+    g.gain.setValueAtTime(0.001,t);g.gain.exponentialRampToValueAtTime(0.45,t+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(flt);flt.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+0.05);
   }catch(e){}
 }
 function playCur(){if(cur)tone(cur.f);}
-function draw(n){
-  const y0=105,sp=8,x=175,y=y0-(n.s-1)*sp;
-  let h='<svg viewBox="0 0 300 210" width="100%" height="210" xmlns="http://w3.org">';
+function drawStaff(n){
+  const y0=95,sp=8,x=175,y=y0-(n.s-1)*sp;
+  let h='<svg viewBox="0 0 300 190" width="100%" height="190" xmlns="http://w3.org">';
   for(let i=0;i<5;i++)h+=`<line x1="25" y1="${y0-i*16}" x2="275" y2="${y0-i*16}" stroke="#1e293b" stroke-width="1.8"/>`;
-  h+=`<text x="30" y="109" font-size="82" fill="#0f172a" font-family="serif">𝄞</text>`;
+  h+=`<text x="30" y="99" font-size="80" fill="#0f172a" font-family="serif">𝄞</text>`;
   if(n.s<=-1)for(let s=-1;s>=n.s;s-=2){let ly=y0-(s-1)*sp;h+=`<line x1="${x-18}" y1="${ly}" x2="${x+18}" y2="${ly}" stroke="#1e293b" stroke-width="1.8"/>`;}
   h+=`<ellipse cx="${x}" cy="${y}" rx="9" ry="6.5" transform="rotate(-15 ${x} ${y})" fill="#0f172a"/>`;
   h+=n.s<5?`<line x1="${x+8}" y1="${y}" x2="${x+8}" y2="${y-36}" stroke="#0f172a" stroke-width="2"/>`:`<line x1="${x-8}" y1="${y}" x2="${x-8}" y2="${y+36}" stroke="#0f172a" stroke-width="2"/>`;
@@ -98,25 +147,52 @@ function draw(n){
   document.getElementById('staffBox').innerHTML=h;
 }
 function nextNote(){
+  locked=false;
+  const fb=document.getElementById('fb');
+  fb.textContent='Identifique a nota no pentagrama';fb.className='fb';
   const m=document.getElementById('rng').value;
   const p=m==='b'?N.filter(x=>x.g==='b'):N;
   let c;do{c=p[Math.floor(Math.random()*p.length)];}while(cur&&c.s===cur.s&&p.length>1);
-  cur=c;draw(cur);
+  cur=c;drawStaff(cur);
 }
 function ans(k){
+  if(locked)return;
   const fb=document.getElementById('fb');
   if(k===cur.k){
-    sc+=10+st*2;st++;tone(cur.f);
+    locked=true;addScore(10+st*2);tone(cur.f);
     fb.textContent=`✔ ${cur.n} — ${cur.p}`;fb.className='fb ok';
-    document.getElementById('sc').textContent=sc;
-    document.getElementById('st').textContent=st;
-    setTimeout(nextNote,750);
+    setTimeout(nextNote,850);
   }else{
-    st=0;document.getElementById('st').textContent=st;
-    fb.textContent='✖ Tente novamente';fb.className='fb err';
+    resetStreak();fb.textContent='✖ Tente novamente';fb.className='fb err';
   }
 }
-window.onload=nextNote;
-</script>
-</body>
-</html>
+
+/* --- MÓDULO RITMO --- */
+// Células de 1 tempo (em frações de semínima) e célula sincopada de 2 tempos
+const CELLS_1=[
+  {name:'Semínima',hits:[0],sym:'q'},
+  {name:'Duas Colcheias',hits:[0,0.5],sym:'ee'},
+  {name:'Pausa',hits:[],sym:'r'},
+  {name:'Colcheia + 2 Semicolcheias',hits:[0,0.5,0.75],sym:'ess'},
+  {name:'2 Semicolcheias + Colcheia',hits:[0,0.25,0.5],sym:'sse'}
+];
+const SYNC_2={name:'Síncope Brasileira',hits:[0,0.5,1.5],sym:'sync'}; // ♪ ♩ ♪
+
+let curRhythm=null,isRecording=false,recordStart=0,userTaps=[],timers=[];
+function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+
+function clickSound(accent=false){
+  const c=getCtx(),t=c.currentTime,o=c.createOscillator(),g=c.createGain();
+  o.frequency.value=accent?1100:750;
+  g.gain.setValueAtTime(0.35,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.06);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+0.07);
+}
+
+function nextRhythm(){
+  clearTimers();isRecording=false;
+  const beats=parseInt(document.getElementById('meter').value);
+  let cells=[],expected=[],offset=0;
+  if(beats===2&&Math.random()<0.45){
+    cells.push(SYNC_2);expected=[0,0.5,1.5];
+  }else{
+    for(let b=0;b<beats;b++){
