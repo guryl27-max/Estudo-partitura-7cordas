@@ -9,29 +9,60 @@ function setTab(t) {
   if (t === 'baixaria') nextBaixaria();
 }
 
-const CROM_PATS = [
-  'A2,Gs2,G2,Fs2,F2,E2,D2,C2',   // Descida cromática clássica do Choro até o Dó da 7ª corda
-  'E2,F2,Fs2,G2,Gs2,A2,B2,C3',   // Subida cromática de Mi2 até Dó3
-  'D3,Cs3,C3,B2,Bb2,A2,G2,C2',   // Condução menor cromática resolvendo no Dó grave
-  'G2,Fs2,F2,E2,Eb2,D2,Cs2,C2',  // Aproximação cromática direta na 7ª corda
-  'C2,E2,G2,Gs2,A2,G2,F2,E2',    // Arpejo maior com passagem cromática (Sol# -> Lá)
-  'A2,B2,C3,Cs3,D3,C3,B2,A2'     // Frase de Lá menor com cromatismo no 4º grau
+// Repertório de frases idiomáticas de 7 cordas (Arpejo + Escala + Aproximação Cromática)
+// IDs: C2(7ª solta), Cs2, D2, Eb2, E2(6ª solta), F2, Fs2, G2, Gs2, A2(5ª solta), Bb2, B2, C3, Cs3, D3(4ª solta), Eb3, E3
+const STYLE_CADENCE = [
+  'D2,F2,A2,Ab2,G2,B2,D3,C3',     // Dm7 (arpejo) -> aprox. cromática -> G7 (arpejo) -> resolve em C
+  'G2,B2,D3,Cs3,C3,G2,E2,C2',     // Arpejo de G7 -> aproximação cromática -> arpejo descendente até 7ª solta
+  'C2,E2,G2,Bb2,A2,Gs2,G2,F2',    // C7 (arpejo com 7ª menor) -> descida cromática até a 4ª (Fá)
+  'A2,C3,E3,Eb3,D3,C3,B2,E2',     // Am7 (arpejo) -> aprox. -> Bm7b5/E7 -> resolve em Mi2
+  'F2,A2,C3,B2,Bb2,A2,G2,C2',     // F maior (arpejo) -> cromatismo -> resolve no bordão Dó2
+  'D3,B2,G2,Fs2,F2,D2,B1,C2'.replace('B1','Eb2') // Arpejo descendente de G7 + aproximação cromática ao Dó2
 ];
 
-const NAT_PATS = [
-  'G2,F2,E2,D2,C2,E2,G2,C3',
-  'C3,B2,A2,G2,F2,E2,D2,C2',
-  'C2,G2,C2,A2,C2,G2,E2,C2',
-  'D3,C3,B2,A2,G2,E2,D2,C2'
+const STYLE_DINO = [
+  'C2,G2,A2,Bb2,B2,C3,G2,E2',     // Bordão Dó2 + subida cromática (Lá-Sib-Si-Dó) + arpejo descendente
+  'E2,Gs2,B2,D3,C3,B2,A2,G2',     // Arpejo de E7 (dominante) + escala descendente de Lá menor
+  'A2,E2,C3,B2,A2,Gs2,G2,Fs2',    // Salto de oitava/quinta + descida cromática típica do Dino 7 Cordas
+  'C2,E2,G2,A2,G2,Fs2,F2,E2',     // Bordão Dó2 + arpejo com 6ª + cromatismo para a 3ª (Mi2)
+  'G2,D2,B2,A2,G2,F2,E2,D2',      // Baixo alternado em Sol + escala descendente preparando Dó
+  'C2,D2,Eb2,E2,G2,E2,D2,C2'      // Bordão Dó2 + aproximação cromática de terça (Mib->Mi) + volta
 ];
+
+const STYLE_BORDADURA = [
+  'G2,Fs2,G2,E2,C2,D2,Eb2,E2',    // Bordadura inferior (Sol-Fá#-Sol) + arpejo + aprox. cromática
+  'A2,Bb2,A2,G2,F2,E2,Ds2,E2'.replace('Ds2','Eb2'), // Bordadura superior (Lá-Sib-Lá) + escala + aprox. em Mi2
+  'C3,B2,C3,A2,G2,Fs2,G2,C2',     // Bordadura em Dó3 + salto + bordadura em Sol2 + queda na 7ª corda
+  'E2,F2,Fs2,G2,E2,C2,B2,C2',     // Aproximação dupla para Sol2 + arpejo + sensível (Si2->Dó2)
+  'D3,Cs3,D3,B2,G2,F2,E2,C2',     // Bordadura em Ré3 + arpejo de G7 + escala até Dó2
+  'G2,Gs2,A2,F2,D2,B2,D3,C3'      // Aproximação cromática para Lá2 + arpejo diminuto/dominante -> Dó3
+];
+
+// Atualiza as opções do seletor na aba Baixarias automaticamente
+function initBaixSelect() {
+  const sel = document.getElementById('baixMode');
+  if (!sel || sel.dataset.ready) return;
+  sel.dataset.ready = '1';
+  sel.innerHTML =
+    '<option value="all">Mistura Geral (Arpejo + Escala + Aprox.)</option>' +
+    '<option value="cad">Cadências II-V-I (Arpejos + Resolução)</option>' +
+    '<option value="dino">Estilo Dino / Rabello (Bordão + Escala)</option>' +
+    '<option value="bord">Bordaduras & Aproximações Cromáticas</option>';
+}
 
 let phrase = [], bIdx = 0;
 
 function nextBaixaria() {
+  initBaixSelect();
   const mode = document.getElementById('baixMode').value;
-  const list = mode === 'crom' ? CROM_PATS : NAT_PATS;
-  const raw = list[Math.floor(Math.random() * list.length)];
-  phrase = raw.split(',').map(id => N.find(x => x.id === id));
+  let pool = [];
+  if (mode === 'cad') pool = STYLE_CADENCE;
+  else if (mode === 'dino') pool = STYLE_DINO;
+  else if (mode === 'bord') pool = STYLE_BORDADURA;
+  else pool = [...STYLE_CADENCE, ...STYLE_DINO, ...STYLE_BORDADURA];
+
+  const raw = pool[Math.floor(Math.random() * pool.length)];
+  phrase = raw.split(',').map(id => N.find(x => x.id === id) || N[0]);
   bIdx = 0;
   drawBaixaria();
   const bfb = document.getElementById('bfb');
