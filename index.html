@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Treino 7 Cordas v2</title>
+<title>Treino 7 Cordas v2.1</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,sans-serif}
 body{margin:0;background:#0f172a;color:#f8fafc;display:flex;justify-content:center;padding:14px}
@@ -34,7 +34,7 @@ select,button.btn{background:#0f172a;color:#f8fafc;border:1px solid #334155;padd
 <body>
 <div class="app">
 <header>
-  <h1>🎸 7 Cordas (Dó) <small style="color:#94a3b8">v2</small></h1>
+  <h1>🎸 7 Cordas (Dó) <small style="color:#94a3b8">v2.1</small></h1>
   <div><span class="badge">⭐ <span id="sc">0</span></span> <span class="badge">🔥 <span id="st">0</span></span></div>
 </header>
 
@@ -130,11 +130,11 @@ function playCur(){if(cur)tone(cur.f);}
 function drawStaff(n){
   const y0=95,sp=8,x=175,y=y0-(n.s-1)*sp;
   let h='<svg viewBox="0 0 300 180" width="100%" height="180" xmlns="http://w3.org">';
-  for(let i=0;i<5;i++)h+=`<line x1="25" y1="${y0-i*16}" x2="275" y2="${y0-i*16}" stroke="#1e293b" stroke-width="1.8"/>`;
-  h+=`<text x="30" y="99" font-size="80" fill="#0f172a" font-family="serif">𝄞</text>`;
-  if(n.s<=-1)for(let s=-1;s>=n.s;s-=2){let ly=y0-(s-1)*sp;h+=`<line x1="${x-18}" y1="${ly}" x2="${x+18}" y2="${ly}" stroke="#1e293b" stroke-width="1.8"/>`;}
-  h+=`<ellipse cx="${x}" cy="${y}" rx="9" ry="6.5" transform="rotate(-15 ${x} ${y})" fill="#0f172a"/>`;
-  h+=n.s<5?`<line x1="${x+8}" y1="${y}" x2="${x+8}" y2="${y-36}" stroke="#0f172a" stroke-width="2"/>`:`<line x1="${x-8}" y1="${y}" x2="${x-8}" y2="${y+36}" stroke="#0f172a" stroke-width="2"/>`;
+  for(let i=0;i<5;i++)h+='<line x1="25" y1="'+(y0-i*16)+'" x2="275" y2="'+(y0-i*16)+'" stroke="#1e293b" stroke-width="1.8"/>';
+  h+='<text x="30" y="99" font-size="80" fill="#0f172a" font-family="serif">𝄞</text>';
+  if(n.s<=-1)for(let s=-1;s>=n.s;s-=2){let ly=y0-(s-1)*sp;h+='<line x1="'+(x-18)+'" y1="'+ly+'" x2="'+(x+18)+'" y2="'+ly+'" stroke="#1e293b" stroke-width="1.8"/>';}
+  h+='<ellipse cx="'+x+'" cy="'+y+'" rx="9" ry="6.5" transform="rotate(-15 '+x+' '+y+')" fill="#0f172a"/>';
+  h+=n.s<5?'<line x1="'+(x+8)+'" y1="'+y+'" x2="'+(x+8)+'" y2="'+(y-36)+'" stroke="#0f172a" stroke-width="2"/>':'<line x1="'+(x-8)+'" y1="'+y+'" x2="'+(x-8)+'" y2="'+(y+36)+'" stroke="#0f172a" stroke-width="2"/>';
   h+='</svg>';
   document.getElementById('staffBox').innerHTML=h;
 }
@@ -152,7 +152,7 @@ function ans(k){
   const fb=document.getElementById('fb');
   if(k===cur.k){
     locked=true;addScore(10+st*2);tone(cur.f);
-    fb.textContent=`✔ ${cur.n} — ${cur.p}`;fb.className='fb ok';
+    fb.textContent='✔ '+cur.n+' — '+cur.p;fb.className='fb ok';
     setTimeout(nextNote,850);
   }else{
     resetStreak();fb.textContent='✖ Tente novamente';fb.className='fb err';
@@ -174,7 +174,7 @@ function clickSound(acc=false){
 }
 function nextRhythm(){
   clearTimers();isRecording=false;
-  const beats=parseInt(document.getElementById('meter').value);
+  const beats=parseInt(document.getElementById('meter').value,10);
   let cells=[],expected=[],offset=0;
   if(beats===2&&Math.random()<0.45){
     cells.push(SYNC_2);expected=[0,0.5,1.5];
@@ -192,4 +192,4 @@ function nextRhythm(){
   const rfb=document.getElementById('rfb');
   rfb.textContent='Ouça o padrão ou clique em "Valendo" para praticar';rfb.className='fb';
 }
-function drawRhythm(beats,cells){
+function noteSvg(x){
